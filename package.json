@@ -1,0 +1,21 @@
+{
+  "name": "devcommunity",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "lint": "eslint backend frontend",
+    "test": "npm test -w backend"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.0",
+    "typescript-eslint": "^8.50.0",
+    "typescript": "^5.9.3"
+  }
+}
