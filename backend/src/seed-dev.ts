@@ -10,6 +10,10 @@ import { Topic } from "./modules/topics/model.js";
 import { User } from "./modules/users/model.js";
 
 async function seedDev() {
+  // Validar antes de abrir MongoDB o crear temas.
+  if (process.env.NODE_ENV === "production") throw new Error("Semilla de desarrollo deshabilitada en producción");
+  const pw = process.env.DEVCOMMUNITY_SEED_PASSWORD;
+  if (!pw || pw.length < 12 || pw.length > 128) throw new Error("DEVCOMMUNITY_SEED_PASSWORD requiere entre 12 y 128 caracteres");
   const env = config.parse(process.env);
   await connectDatabase(env.MONGODB_URI);
   await seedTopics();
@@ -23,9 +27,6 @@ async function seedDev() {
     await Topic.updateOne({ slug: t.slug }, { $setOnInsert: t }, { upsert: true });
   }
 
-  // Configure a local password before seeding.
-  const pw = process.env.DEVCOMMUNITY_SEED_PASSWORD;
-  if (!pw) throw new Error("Missing DEVCOMMUNITY_SEED_PASSWORD");
   const defaultPasswordHash = await hashPassword(pw);
 
   const devUsers: Array<{

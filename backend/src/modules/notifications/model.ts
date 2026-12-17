@@ -9,4 +9,5 @@ const schema = new Schema({
 }, { timestamps: true });
 schema.index({ recipient: 1, createdAt: -1, _id: -1 });
 schema.index({ recipient: 1, comment: 1 }, { unique: true });
+schema.index({ recipient: 1, read: 1 });
 export const Notification = model("Notification", schema);

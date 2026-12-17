@@ -6,6 +6,8 @@ const WEB_BASE = "http://localhost:3000";
 const ORIGIN = "http://localhost:3000";
 
 async function runE2E() {
+  const adminPassword = process.env.DEVCOMMUNITY_E2E_ADMIN_PASSWORD;
+  if (!adminPassword) throw new Error("Falta DEVCOMMUNITY_E2E_ADMIN_PASSWORD");
   console.log("🚀 Iniciando suite de verificación end-to-end sobre entorno activo...");
 
   // 1. Health & Ready
@@ -192,7 +194,7 @@ async function runE2E() {
   // Login with existing admin account
   const adminLogin = await apiCall("/auth/login", "POST", {
     email: "admin@devcommunity.local",
-    password: testPassword,
+    password: adminPassword,
   });
   assert.equal(adminLogin.status, 200);
   const adminCookie = adminLogin.headers.get("set-cookie")!.split(";")[0];

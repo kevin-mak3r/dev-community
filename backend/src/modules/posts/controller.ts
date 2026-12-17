@@ -47,9 +47,10 @@ export const updatePost: RequestHandler = async (req, res) => {
       if (!(typeof error === "object" && error && "code" in error && error.code === 11000)) throw error;
     }
   }));
-  await Post.updateOne(
-    { _id: postId },
+  const saved = await Post.updateOne(
+    { _id: postId, hidden: false, ...(user.role === "admin" ? {} : { author: user.id }) },
     { $set: { title: input.title, body: input.body, topic: input.topic, tags: input.tags, snippets: input.snippets } }
   );
+  if (!saved.matchedCount) throw new HttpError(409, "La publicación ya no está disponible");
   res.json({ id: post.id });
 };

@@ -1,3 +1,4 @@
+import { usernameInput } from "../users/validators.js";
 import { z } from "zod";
 import { pageInput, slug, text } from "../../http.js";
 
@@ -10,5 +11,5 @@ export const postInput = z.object({
 }).strict();
 export const feedInput = z.object({
   ...pageInput, q: text(120).optional(), tag: slug.optional(),
-  topic: slug.optional(), author: slug.optional(), sort: z.enum(["new", "old", "relevance"]).default("new"),
+  topic: slug.optional(), author: usernameInput.optional(), sort: z.enum(["new", "old", "relevance"]).default("new"),
 }).strict();

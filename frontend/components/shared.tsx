@@ -291,8 +291,13 @@ export function useAction<T = void>(onSuccess?: (value: T) => void) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ path, method, data }: ActionRequest) => api<T>(path, method, data),
-    onSuccess: async value => {
+    gcTime: 0,
+    onSuccess: async (value, { path }) => {
       onSuccess?.(value);
+      if (path === "/auth/login" || path === "/auth/logout") {
+        await client.resetQueries();
+        return;
+      }
       await client.invalidateQueries();
     },
   });

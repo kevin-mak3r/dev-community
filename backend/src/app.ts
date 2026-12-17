@@ -51,6 +51,10 @@ export function createApp(origin: string, secure: boolean) {
     res.json({ status: "ready" });
   });
   app.get("/openapi.json", (_req, res) => res.json(openapi));
+  app.use("/api", (_req, res, next) => {
+    res.set("Cache-Control", "private, no-store");
+    next();
+  });
   app.use("/api/auth", authRoutes(secure));
   app.use("/api", async (req, _res, next) => {
     await authenticate(req);

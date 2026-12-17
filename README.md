@@ -92,3 +92,5 @@ consultarPerfiles().catch((error) => {
 ```
 
 En un servidor HTTP, se espera a que la conexión esté lista antes de aceptar peticiones y se reutiliza durante la vida del proceso.
+
+[Pruebas, carga, moderación y colección de Postman](docs/VERIFICACION.md)

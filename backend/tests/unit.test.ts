@@ -1,3 +1,4 @@
+import { config } from "../src/config.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { hashPassword, verifyPassword } from "../src/modules/auth/service.js";
@@ -23,4 +24,13 @@ test("la publicación elimina etiquetas duplicadas y preserva la indentación de
     tags: ["TypeScript", "typescript"], snippets: [{ language: "ts", code }] });
   assert.deepEqual(post.tags, ["typescript"]);
   assert.equal(post.snippets[0].code, code);
+});
+
+test("el origen web debe ser exacto y HTTPS exige cookies seguras", () => {
+  const env = { MONGODB_URI: "mongodb://localhost/test", WEB_ORIGIN: "https://example.org" };
+  assert.equal(config.safeParse(env).success, false);
+  assert.equal(config.safeParse({ ...env, COOKIE_SECURE: "true" }).success, true);
+  for (const WEB_ORIGIN of ["http://localhost/ruta", "ftp://localhost", "http://user@localhost"]) {
+    assert.equal(config.safeParse({ ...env, WEB_ORIGIN }).success, false);
+  }
 });

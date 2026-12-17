@@ -1,3 +1,5 @@
+import { AuditEvent } from "../src/modules/moderation/model.js";
+import { Session } from "../src/modules/auth/model.js";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
@@ -55,6 +57,8 @@ test("flujo completo con MongoDB y autorización", { skip: !process.env.TEST_MON
     assert.ok(cookie?.includes("HttpOnly"));
     return cookie!.split(";")[0];
   }
+  await call("/ruta-inexistente", 404);
+  await call("/auth/login", 413, "POST", { value: "a".repeat(160000) });
   const ana = await register("ana");
   const luis = await register("luis");
   const created = await (await call("/posts", 201, "POST", { title: "MongoDB", body: "Datos BSON", topic: "general",
@@ -91,8 +95,95 @@ test("flujo completo con MongoDB y autorización", { skip: !process.env.TEST_MON
   await call("/notifications/" + notices.items[0]._id, 204, "PATCH", undefined, luis);
   const report = await (await call("/moderation/reports", 201, "POST", { type: "post", target: created.id, reason: "Revisar" }, luis)).json();
   await call("/moderation/reports", 403, "GET", undefined, luis);
+  await t.test("sesión privada, perfil con guion bajo y edición limitada", async () => {
+    const nina = await register("nina_dev");
+    const profileRes = await call("/users/nina_dev", 200);
+    assert.match(profileRes.headers.get("cache-control") ?? "", /no-store/);
+    const publicData = await profileRes.json();
+    assert.equal(publicData.username, "nina_dev");
+    assert.ok(!("passwordHash" in publicData) && !("email" in publicData));
+    await call("/posts?author=nina_dev", 200);
+    await call("/users/me", 400, "PATCH", { displayName: "Nina", bio: "", role: "admin" }, nina);
+    assert.equal((await (await call("/users/me", 200, "GET", undefined, nina)).json()).role, "member");
+    await call("/auth/logout", 204, "POST", undefined, nina);
+    await call("/users/me", 401, "GET", undefined, nina);
+  });
+  await t.test("notificaciones privadas y recuento completo", async () => {
+    for (let i = 0; i < 21; i++) {
+      await call(path + "/comments", 201, "POST", { body: "Comentario " + i }, luis);
+    }
+    const list = await (await call("/notifications", 200, "GET", undefined, ana)).json();
+    assert.equal(list.items.length, 20);
+    assert.equal(list.unreadCount, 22);
+    const notice = "/notifications/" + list.items[0]._id;
+    await call(notice, 404, "PATCH", {}, luis);
+    await call(notice, 204, "PATCH", {}, ana);
+    assert.equal((await (await call("/notifications?page=2", 200, "GET", undefined, ana)).json()).unreadCount, 21);
+  });
+  await t.test("marcadores y reacciones son personales y reversibles", async () => {
+    await call(path + "/bookmark", 204, "PUT", {}, luis);
+    await call(path + "/bookmark", 204, "PUT", {}, luis);
+    assert.equal((await (await call("/bookmarks", 200, "GET", undefined, luis)).json()).items.length, 1);
+    assert.equal((await (await call("/bookmarks", 200, "GET", undefined, ana)).json()).items.length, 0);
+    await call(path + "/reaction", 204, "PUT", { kind: "like" }, luis);
+    await call(path + "/reaction", 204, "DELETE", undefined, luis);
+    await call(path + "/bookmark", 204, "DELETE", undefined, luis);
+    const detail = await (await call(path, 200, "GET", undefined, luis)).json();
+    assert.equal(detail.myReaction, null);
+    assert.equal(detail.bookmarked, false);
+  });
+  await t.test("moderación, visibilidad y registro de auditoría", async t => {
+    await call("/moderation/reports", 401);
+    await call("/moderation/audit", 403, "GET", undefined, luis);
+    const moderator = await register("moderadora");
+    await User.updateOne({ username: "moderadora" }, { $set: { role: "moderator" } });
+    await call("/topics", 403, "POST", { slug: "extra", name: "Extra" }, moderator);
+    await call("/moderation/reports", 409, "POST", {
+      target: created.id, type: "post", reason: "Revisión editorial"
+    }, luis);
+    await t.test("decisión concurrente y recuperación tras fallo de auditoría", async t => {
+      const entry = await (await call("/moderation/reports", 201, "POST", {
+        type: "comment", target: comment.id, reason: "Comentario pendiente"
+      }, ana)).json();
+      const url = "/moderation/reports/" + entry.id;
+      const failure = t.mock.method(AuditEvent, "updateOne", () => { throw new Error("fallo simulado"); });
+      try {
+        await call(url, 500, "PATCH", { action: "hidden" }, moderator);
+      } finally { failure.mock.restore(); }
+      const queue = await (await call("/moderation/reports", 200, "GET", undefined, moderator)).json();
+      assert.equal(queue.items.find((item: { _id: string }) => item._id === entry.id).pendingAction, "hidden");
+      await Promise.all([
+        call(url, 409, "PATCH", { action: "dismissed" }, moderator),
+        ...Array.from({ length: 5 }, () => call(url, 204, "PATCH", { action: "hidden" }, moderator))
+      ]);
+      assert.equal(await AuditEvent.countDocuments({ report: entry.id }), 1);
+      await call(path + "/comments?parent=" + comment.id, 404);
+      assert.equal((await (await call("/moderation/reports", 200, "GET", undefined, moderator)).json()).items.length, 1);
+    });
+    const resolve = "/moderation/reports/" + report.id;
+    await call(resolve, 403, "PATCH", { action: "hidden" }, luis);
+    await call(resolve, 204, "PATCH", { action: "hidden" }, moderator);
+    await call(resolve, 204, "PATCH", { action: "hidden" }, moderator);
+    await call(resolve, 409, "PATCH", { action: "dismissed" }, moderator);
+    await call(path, 404);
+    await call(path + "/comments", 404);
+    assert.equal((await (await call("/search?q=MongoDB", 200)).json()).items.length, 0);
+    assert.equal((await (await call("/moderation/audit", 200, "GET", undefined, moderator)).json()).items.length, 2);
+    await User.updateOne({ username: "moderadora" }, { $set: { role: "member" } });
+    await call("/moderation/reports", 403, "GET", undefined, moderator);
+  });
+  await t.test("la renovación invalida la sesión anterior y se respeta el vencimiento", async () => {
+    const response = await call("/auth/login", 200, "POST", { email: "luis@example.org", password: "contraseña para test" }, luis);
+    const next = response.headers.get("set-cookie")!.split(";")[0];
+    assert.notEqual(next, luis);
+    await call("/users/me", 401, "GET", undefined, luis);
+    await call("/users/me", 200, "GET", undefined, next);
+    const user = await User.findOne({ username: "luis" }).orFail();
+    await Session.updateMany({ user: user._id }, { $set: { expiresAt: new Date(0) } });
+    await call("/users/me", 401, "GET", undefined, next);
+  });
   await User.updateOne({ username: "ana" }, { $set: { role: "moderator" } });
-  await call("/moderation/reports/" + report.id, 204, "PATCH", { action: "hidden" }, ana);
+  await call("/moderation/reports/" + report.id, 409, "PATCH", { action: "dismissed" }, ana);
   await call(path, 404);
   const audit = await (await call("/moderation/audit", 200, "GET", undefined, ana)).json();
   assert.equal(audit.items[0].action, "hidden");

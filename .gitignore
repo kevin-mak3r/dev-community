@@ -5,8 +5,6 @@ dist/
 .next/
 next-env.d.ts
 *.tsbuildinfo
-
-.env
 .env.*
 !.env.example
 *.pem
@@ -16,8 +14,13 @@ next-env.d.ts
 *.user
 .vs/
 .idea/
-node_modules/
 bin/
 obj/
 *.tfstate*
 *.tfvars
+PROJECT_STATUS.md
+*.p12
+*.dump
+*.bson
+*.archive
+.envrc

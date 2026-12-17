@@ -5,6 +5,7 @@ const report = new Schema({
   type: { type: String, enum: ["post", "comment"], required: true },
   reason: { type: String, maxlength: 500, required: true },
   status: { type: String, enum: ["open", "dismissed", "hidden"], default: "open" },
+  pendingAction: { type: String, enum: ["dismissed", "hidden"] },
   resolvedBy: { type: Schema.Types.ObjectId, ref: "User" },
 }, { timestamps: true });
 report.index({ reporter: 1, target: 1, type: 1 }, { unique: true });

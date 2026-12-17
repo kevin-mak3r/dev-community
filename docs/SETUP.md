@@ -33,3 +33,7 @@ docker compose -f compose.yaml -f compose.app.yaml up -d --build --wait
 ```
 
 Verifica con `npm run lint`, `npm run build` y `npm test`. Para la prueba con MongoDB, define `TEST_MONGODB_URI` contra una instancia de pruebas. La prueba crea una base de nombre aleatorio. Usa una instancia desechable para ejecutar la prueba, porque los datos quedan en esa instancia.
+
+## Configuración local de seguridad
+
+WEB_ORIGIN debe ser el origen exacto del frontend sin ruta ni barra final. Para HTTPS configura COOKIE_SECURE=true. La carga de datos de demostración se bloquea con NODE_ENV=production y exige una contraseña de 12 a 128 caracteres. Usa una base aislada para las pruebas.

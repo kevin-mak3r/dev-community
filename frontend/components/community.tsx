@@ -1,4 +1,5 @@
 "use client";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import {
@@ -45,30 +46,8 @@ import {
 } from "./shared";
 
 // --- VIEW TYPES ---
-export type ViewState =
-  | { name: "feed" }
-  | { name: "landing" }
-  | { name: "login" }
-  | { name: "register" }
-  | { name: "create" }
-  | { name: "edit"; id: string }
-  | { name: "post"; id: string }
-  | { name: "profile"; username: string }
-  | { name: "edit-profile" }
-  | { name: "topics" }
-  | { name: "search" }
-  | { name: "saved" }
-  | { name: "notifications" }
-  | { name: "admin" };
-
-export type Filters = {
-  q?: string;
-  topic?: string;
-  tag?: string;
-  sort?: string;
-  author?: string;
-};
-
+import { getInitialViewState, type ViewState, type Filters } from "./navigation";
+export type { ViewState, Filters } from "./navigation";
 type Notice = {
   _id: string;
   actor: User;
@@ -79,6 +58,7 @@ type Notice = {
 };
 
 type Report = {
+  pendingAction?: "hidden" | "dismissed";
   _id: string;
   type: string;
   target: string;
@@ -93,40 +73,6 @@ type AuditEvent = {
   action: string;
   createdAt: string;
 };
-
-// URL Query Helpers for sync
-function getInitialViewState(): { view: ViewState; filters: Filters } {
-  if (typeof window === "undefined") {
-    return { view: { name: "feed" }, filters: {} };
-  }
-  const params = new URLSearchParams(window.location.search);
-  const viewParam = params.get("view");
-  const id = params.get("id");
-  const username = params.get("username");
-  const q = params.get("q") ?? undefined;
-  const topic = params.get("topic") ?? undefined;
-  const tag = params.get("tag") ?? undefined;
-  const sort = params.get("sort") ?? undefined;
-
-  let view: ViewState = { name: "feed" };
-
-  if (viewParam === "landing") view = { name: "landing" };
-  else if (viewParam === "login") view = { name: "login" };
-  else if (viewParam === "register") view = { name: "register" };
-  else if (viewParam === "create") view = { name: "create" };
-  else if (viewParam === "edit" && id) view = { name: "edit", id };
-  else if (viewParam === "post" && id) view = { name: "post", id };
-  else if (viewParam === "profile" && username) view = { name: "profile", username };
-  else if (viewParam === "edit-profile") view = { name: "edit-profile" };
-  else if (viewParam === "topics") view = { name: "topics" };
-  else if (viewParam === "search") view = { name: "search" };
-  else if (viewParam === "saved") view = { name: "saved" };
-  else if (viewParam === "notifications") view = { name: "notifications" };
-  else if (viewParam === "admin") view = { name: "admin" };
-  else if (q) view = { name: "search" };
-
-  return { view, filters: { q, topic, tag, sort } };
-}
 
 export function Community() {
   const [client] = useState(
@@ -150,9 +96,10 @@ export function Community() {
 }
 
 function Dashboard() {
-  const [view, setView] = useState<ViewState>(() => getInitialViewState().view);
-  const [filters, setFilters] = useState<Filters>(() => getInitialViewState().filters);
-  const [searchInput, setSearchInput] = useState(() => getInitialViewState().filters.q ?? "");
+  const params = useSearchParams();
+  const [view, setView] = useState<ViewState>(() => getInitialViewState(params).view);
+  const [filters, setFilters] = useState<Filters>(() => getInitialViewState(params).filters);
+  const [searchInput, setSearchInput] = useState(() => getInitialViewState(params).filters.q ?? "");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [, startTransition] = useTransition();
 
@@ -162,7 +109,7 @@ function Dashboard() {
       setView(nextView);
       if (nextFilters !== undefined) {
         setFilters(nextFilters);
-        if (nextFilters.q !== undefined) setSearchInput(nextFilters.q);
+        setSearchInput(nextFilters.q ?? "");
       }
       setMobileMenuOpen(false);
 
@@ -191,7 +138,7 @@ function Dashboard() {
       const state = getInitialViewState();
       setView(state.view);
       setFilters(state.filters);
-      if (state.filters.q) setSearchInput(state.filters.q);
+      setSearchInput(state.filters.q ?? "");
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
@@ -200,6 +147,7 @@ function Dashboard() {
   // Queries
   const me = useQuery({
     queryKey: ["me"],
+    refetchOnWindowFocus: "always",
     queryFn: async () => {
       try {
         return await api<User>("/users/me");
@@ -221,11 +169,11 @@ function Dashboard() {
   });
 
   const notificationsCount = useQuery({
-    queryKey: ["notifications", "count"],
+    queryKey: ["notifications", "count", me.data?._id],
     enabled: Boolean(me.data),
     queryFn: async () => {
-      const res = await api<Page<Notice>>("/notifications?page=1");
-      return res.items.filter(n => !n.read).length;
+      const res = await api<{ unreadCount: number }>("/notifications?page=1");
+      return res.unreadCount;
     },
   });
 
@@ -818,6 +766,13 @@ function Dashboard() {
                 onSelectTopic={slug => showFeed({ topic: slug })}
                 user={user}
               />
+            )}
+
+            {!me.isPending && !user && ["saved", "notifications", "edit-profile", "admin", "create", "edit"].includes(view.name) && (
+              <button type="button" onClick={() => navigate({ name: "login" })}>Inicia sesión para continuar</button>
+            )}
+            {view.name === "admin" && user?.role === "member" && (
+              <p role="status">Esta sección requiere permisos de moderación.</p>
             )}
 
             {/* SAVED POSTS VIEW */}
@@ -1870,7 +1825,7 @@ function ModerationDashboard({
                 <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
                   Motivo:
                 </span>
-                <p className="text-sm text-slate-200 mt-0.5">{rep.reason}</p>
+                <p className="text-sm text-slate-200 mt-0.5">{rep.reason}{rep.pendingAction && " · Reintenta la acción pendiente"}</p>
               </div>
 
               <div className="flex items-center justify-between pt-2 border-t border-slate-800">
@@ -1891,7 +1846,7 @@ function ModerationDashboard({
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    disabled={action.isPending}
+                    disabled={action.isPending || rep.pendingAction === "hidden"}
                     onClick={() =>
                       action.mutate({
                         path: `/moderation/reports/${rep._id}`,
@@ -1906,7 +1861,7 @@ function ModerationDashboard({
 
                   <button
                     type="button"
-                    disabled={action.isPending}
+                    disabled={action.isPending || rep.pendingAction === "dismissed"}
                     onClick={() =>
                       action.mutate({
                         path: `/moderation/reports/${rep._id}`,

@@ -10,6 +10,9 @@
   },
   "scripts": {
     "build": "npm run build --workspaces",
+    "test:web": "node --import tsx --test --experimental-test-coverage --test-coverage-include=\"frontend/components/navigation.ts\" frontend/tests/*.test.ts",
+    "load": "node --import tsx backend/tests/load.ts",
+    "coverage": "node --import tsx --test --experimental-test-coverage --test-coverage-include=\"backend/src/**/*.ts\" --test-coverage-lines=95 --test-coverage-branches=85 backend/tests/*.test.ts",
     "lint": "eslint backend frontend",
     "test": "npm test -w backend"
   },

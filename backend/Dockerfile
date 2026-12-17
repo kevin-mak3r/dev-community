@@ -1,13 +1,15 @@
-FROM node:22-bookworm-slim AS build
+FROM node:24-alpine3.23 AS build
 WORKDIR /app
 COPY package*.json ./
 COPY backend/package.json backend/
 COPY frontend/package.json frontend/
-RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+RUN npm ci
 COPY backend/ backend/
 RUN npm run build -w backend && npm prune --omit=dev -w backend
 
-FROM node:22-bookworm-slim
+FROM alpine:3.23
+RUN apk add --no-cache libstdc++ ca-certificates && addgroup -g 1000 node && adduser -D -u 1000 -G node node
+COPY --from=build /usr/local/bin/node /usr/local/bin/node
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /app/node_modules ./node_modules

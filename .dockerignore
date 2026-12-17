@@ -3,3 +3,14 @@
 **/dist
 .env
 .git
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.p12
+**/*.log
+**/*.dump
+**/*.bson
+**/*.archive
+PROJECT_STATUS.md

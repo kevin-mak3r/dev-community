@@ -1,3 +1,4 @@
+import { resolve } from "./service.js";
 import type { RequestHandler } from "express";
 import { reportInput, resolutionInput } from "./validators.js";
 import { actor, HttpError, id, moderator, pagination } from "../../http.js";
@@ -37,15 +38,6 @@ export const resolveReport: RequestHandler = async (req, res) => {
   const user = moderator(req);
   const reportId = id.parse(req.params.id);
   const { action } = resolutionInput.parse(req.body);
-  const report = await Report.findOneAndUpdate({ _id: reportId, status: "open" }, {
-    $set: { status: action, resolvedBy: user.id },
-  }, { returnDocument: "after" });
-  const resolved = report ?? await Report.findOne({ _id: reportId, status: action, resolvedBy: user.id });
-  if (!resolved) throw new HttpError(409, "El reporte ya fue resuelto o no existe");
-  if (action === "hidden") {
-    if (resolved.type === "post") await Post.updateOne({ _id: resolved.target }, { $set: { hidden: true } });
-    else await Comment.updateOne({ _id: resolved.target }, { $set: { hidden: true } });
-  }
-  await AuditEvent.updateOne({ report: reportId }, { $setOnInsert: { actor: user.id, report: reportId, action } }, { upsert: true });
+  await resolve(reportId, action, user.id);
   res.sendStatus(204);
 };

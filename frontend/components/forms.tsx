@@ -83,9 +83,9 @@ export function AuthForm({
   const onSubmit = form.handleSubmit(values => {
     setSuccessInfo(null);
     if (isRegister) {
-      if (!values.username?.match(/^[a-z0-9][a-z0-9-]{0,39}$/)) {
+      if (values.username === "me" || !values.username?.match(/^[a-z0-9][a-z0-9_-]{0,39}$/)) {
         form.setError("username", {
-          message: "El usuario debe tener de 1 a 40 caracteres en minúsculas (a-z, 0-9 y guiones)",
+          message: "Usa de 1 a 40 caracteres (a-z, 0-9, - o _). Empieza con letra o número. «me» está reservado.",
         });
         return;
       }
