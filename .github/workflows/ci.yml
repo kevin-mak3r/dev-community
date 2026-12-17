@@ -1,9 +1,10 @@
 name: DevCommunity CI
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
   verify:
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     services:
       mongodb:
