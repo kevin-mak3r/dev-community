@@ -19,6 +19,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/frontend/package.json ./frontend/package.json
 COPY --from=build --chown=node:node /app/frontend/.next ./frontend/.next
+RUN apk upgrade --no-cache
 USER node
 EXPOSE 3000
 CMD ["node", "node_modules/next/dist/bin/next", "start", "frontend", "-H", "0.0.0.0"]
