@@ -152,7 +152,7 @@ test("cambia filtros desde la portada y navega al perfil",async()=>{
   await screen.findByText("Consulta de índices");
   fireEvent.click(within(screen.getByRole("group",{name:"Temas del feed"})).getByText("General"));
   await waitFor(()=>expect(location.search).toContain("topic=general"));
-  fireEvent.click(screen.getByLabelText("Mi perfil"));
+  fireEvent.click(screen.getByLabelText(/Mi perfil de Elena/));
   await waitFor(()=>expect(location.search).toContain("username=elena_ts"));
   fireEvent.click(screen.getByLabelText("Ver notificaciones"));
   expect(await screen.findByText("Marcar leída")).toBeTruthy();
@@ -200,7 +200,7 @@ test("navega desde la barra lateral",async()=>{
   }
   fireEvent.click(screen.getByLabelText("Publicar"));
   await screen.findByLabelText("Título");
-  fireEvent.click(screen.getByLabelText("Ir al inicio"));
+  fireEvent.click(screen.getByRole("button", {name:/Ir al inicio/}));
   expect(await screen.findByText("Consulta de índices")).toBeTruthy();
 });
 test("explora desde la presentación",async()=>{

@@ -234,11 +234,12 @@ function Dashboard() {
             <button
               type="button"
               onClick={() => showFeed({})}
-              aria-label="Ir al inicio" className="flex items-center gap-2.5 text-left group"
+              className="flex items-center gap-2.5 text-left group"
             >
               <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-slate-950 shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform">
                 <Code2 className="w-5 h-5 stroke-[2.5]" />
               </div>
+              <span className="sr-only">Ir al inicio</span>
               <div className="hidden sm:block">
                 <span className="font-extrabold text-base tracking-tight text-white flex items-center gap-1.5">
                   DevCommunity
@@ -260,7 +261,7 @@ function Dashboard() {
               className="relative w-full"
             >
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input aria-label="Buscar publicaciones"
+              <input name="q" aria-label="Buscar publicaciones"
                 type="text"
                 placeholder="Buscar temas o código"
                 maxLength={120}
@@ -286,7 +287,7 @@ function Dashboard() {
                 )}
                 <button
                   type="submit"
-                  className="hidden sm:inline-flex px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700/60 hover:text-white"
+                  className="hidden sm:inline-flex min-h-7 items-center px-2 rounded text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700/60 hover:text-white"
                 >
                   Buscar
                 </button>
@@ -324,7 +325,7 @@ function Dashboard() {
                 {/* Profile Pill */}
                 <button
                   type="button"
-                  aria-label="Mi perfil" onClick={() => openProfile(user.username)}
+                  aria-label={"Mi perfil de " + user.displayName.split(" ")[0]} onClick={() => openProfile(user.username)}
                   className="flex items-center gap-2 p-1 pl-1 pr-2.5 rounded-xl hover:bg-slate-800/60 transition-colors border border-transparent hover:border-slate-800"
                 >
                   <Avatar
@@ -1299,7 +1300,7 @@ function AdvancedSearchView({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="relative">
             <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input aria-label="Consulta de búsqueda"
+            <input name="q" aria-label="Consulta de búsqueda"
               type="text"
               placeholder="Buscar por título, contenido o código..."
               value={queryTerm}

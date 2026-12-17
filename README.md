@@ -1,104 +1,67 @@
 # DevCommunity
 
-DevCommunity es una comunidad de desarrollo con un frontend Next.js, una API Express y MongoDB. Consulta [Preparación local](docs/SETUP.md) para configurar las credenciales de aplicación, arrancar los servicios y ejecutar las pruebas. Consulta las [pruebas y verificaciones](docs/VERIFICACION.md).
+[**Abrir la demo interactiva**](https://devcommunity-kevin.pages.dev/) · [Arquitectura](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Pruebas](docs/VERIFICACION.md)
 
-## Demo para reclutadores
+Comunidad para compartir código, discutir decisiones técnicas y organizar publicaciones por temas. El proyecto combina Next.js, React y TypeScript con una API Express y MongoDB.
 
-[Explora el recorrido de dos minutos y las instrucciones de ejecución](docs/DEMO.md). Prueba el feed, los hilos y los perfiles con una cuenta ficticia, sin registro ni conexión a MongoDB.
+![Feed con filtros por tema, publicación técnica y vista previa de código](docs/feed-demo.png)
 
-![Feed de la demo de DevCommunity](docs/feed-demo.png)
+## Qué probar en dos minutos
 
-[Vista móvil del perfil](docs/perfil-movil.png)
+1. Abre [la conversación sobre índices](https://devcommunity-kevin.pages.dev/?view=post&id=indices). Responde a un comentario y guarda la publicación.
+2. Entra en **Guardados** desde la barra de navegación de la misma pestaña. Comprueba que aparece la publicación que acabas de guardar.
+3. Edita la biografía de Alex o crea una publicación con código. Revisa la vista previa y pulsa **Publicar ahora**.
+4. Usa **Reiniciar** para recuperar el estado inicial.
 
-Los ejemplos de esta guía usan una colección de práctica independiente del modelo de la aplicación.
+La demo pública funciona con datos ficticios en memoria. Abrir otro enlace, recargar o cerrar la pestaña reinicia los cambios. No introduzcas información personal. La autenticación, la moderación real y la persistencia requieren la aplicación completa en local.
 
-## MongoDB local
+## Experiencia móvil
 
-Con Docker Desktop en modo de contenedores Linux, ejecuta estos comandos desde la raíz del proyecto en PowerShell. Usa una contraseña local exclusiva para el proyecto.
+| Explorar | Leer y guardar | Perfil |
+| --- | --- | --- |
+| ![Inicio móvil](docs/inicio-movil.png) | ![Detalle de la publicación](docs/hilo-movil.png) | ![Perfil móvil de Alex](docs/perfil-movil.png) |
 
-```powershell
-$env:DEVCOMMUNITY_MONGO_USER = 'devcommunity_admin'
-$env:DEVCOMMUNITY_MONGO_PASSWORD = Read-Host 'Contraseña local de MongoDB' -MaskInput
-docker compose up -d --wait mongodb
-docker compose ps
+## Decisiones técnicas
+
+- **Una interfaz, dos modos.** La exportación estática usa un simulador en memoria. La versión completa consume la API con TanStack Query.
+- **Permisos en el servidor.** Express comprueba la sesión y el rol en las operaciones privadas. Las sesiones utilizan cookies HttpOnly.
+- **Moderación recuperable.** Una decisión interrumpida permanece en la cola. Repetirla conserva el autor y evita duplicar el registro de auditoría.
+
+[Ver los diagramas de ejecución, moderación y datos](docs/ARCHITECTURE.md) · [Captura del editor](docs/editor.png)
+
+## Ejecutar el proyecto
+
+Para la demo estática necesitas Node 24 y, para el servidor local de este ejemplo, Python 3.
+
+```sh
+npm ci
+npm run build:demo -w frontend
+python -m http.server 3077 --bind 127.0.0.1 --directory frontend/demo-out
 ```
 
-Si tu versión de PowerShell no admite `-MaskInput`, usa PowerShell 7 para este ejemplo. En MongoDB Compass, crea una conexión a `127.0.0.1:27018` y selecciona autenticación por usuario y contraseña. Usa las credenciales anteriores y configura `admin` como base de autenticación.
+Abre [localhost en el puerto 3077](http://127.0.0.1:3077/). Para ejecutar la API y la base, sigue la [guía de configuración](docs/SETUP.md). Las pruebas de integración requieren una instancia temporal de MongoDB.
 
-El volumen `devcommunity_mongodb-data` conserva los documentos al recrear el contenedor. Las variables de inicialización crean el usuario solo cuando el volumen está vacío. Para detener el servicio conservando los datos, ejecuta `docker compose stop mongodb`.
+| Verificación | Comando |
+| --- | --- |
+| Análisis estático | `npm run lint` |
+| Compilación completa | `npm run build` |
+| Navegación | `npm run test:web` |
+| Componentes y simulador | `npm run test:react -w frontend` |
+| API con MongoDB temporal | `npm run coverage` |
 
-## Documentos y colecciones
+La [CI](.github/workflows/ci.yml) verifica ambas compilaciones sin publicar archivos. La [guía de la demo](docs/DEMO.md) explica la separación de entornos. Para explorar el modelo consulta [los ejercicios de MongoDB](docs/PRACTICA.md) y [la colección Postman](postman/DevCommunity.postman_collection.json).
 
-MongoDB organiza datos en bases de datos y colecciones. Una colección contiene documentos BSON, con campos que pueden incluir arreglos, objetos anidados, fechas e identificadores. Cada documento tiene un campo `_id` único dentro de su colección.
+## Calidad de la demo pública
 
-Por ejemplo, los enlaces de un perfil pueden vivir dentro del mismo documento si se leen y actualizan junto con ese perfil. Esta estructura permite recuperar ambos datos en una consulta y actualizar un documento de forma atómica. En una base relacional, esos enlaces podrían estar en una tabla relacionada y recuperarse mediante un JOIN. Conviene usar documentos separados cuando un conjunto de datos crece continuamente o tiene un ciclo de vida propio. Los índices ayudan a buscar y ordenar por los campos usados en las consultas frecuentes.
+Medición de laboratorio del 17 de diciembre de 2026 en la portada de Cloudflare Pages. Las puntuaciones corresponden a una ejecución por dispositivo y pueden variar con la red.
 
-## Consultas en MongoDB Compass
+| Lighthouse | Rendimiento | Accesibilidad | Buenas prácticas | SEO | LCP | CLS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Móvil | 97 | 100 | 100 | 100 | 2,2 s | 0 |
+| Escritorio | 100 | 100 | 100 | 100 | 0,5 s | 0,007 |
 
-Abre el shell integrado de Compass y ejecuta estas consultas en la base de práctica. El primer comando de escritura crea o actualiza dos documentos con identificadores fijos, así puedes repetir el ejercicio.
+Probamos nueve vistas a 360, 768 y 1440 píxeles con Edge y axe. El recorrido incluyó crear una publicación y reiniciar la demo. Queda por revisar con lector de pantalla el nombre accesible del botón de perfil señalado por Lighthouse en escritorio. [Alcance de la auditoría](docs/DEMO.md#seguridad-de-la-exportación).
 
-```javascript
-use devcommunity_practica
+## Licencia
 
-db.perfiles.updateOne(
-  { _id: "ejemplo-ana" },
-  { $set: { nombre: "Ana", habilidades: ["Node.js", "MongoDB"], activo: true } },
-  { upsert: true }
-)
-db.perfiles.updateOne(
-  { _id: "ejemplo-luis" },
-  { $set: { nombre: "Luis", habilidades: ["Node.js"], activo: false } },
-  { upsert: true }
-)
-
-db.perfiles.find(
-  { activo: true, habilidades: "MongoDB" },
-  { _id: 0, nombre: 1, habilidades: 1 }
-).sort({ nombre: 1 })
-
-db.perfiles.aggregate([
-  { $unwind: "$habilidades" },
-  { $group: { _id: "$habilidades", perfiles: { $sum: 1 } } },
-  { $sort: { perfiles: -1, _id: 1 } }
-])
-```
-
-En la pestaña Documents de Compass, también puedes pegar `{ "activo": true, "habilidades": "MongoDB" }` en Filter y `{ "_id": 0, "nombre": 1, "habilidades": 1 }` en Project. El filtro encuentra a Ana. La agregación cuenta dos perfiles para Node.js y uno para MongoDB.
-
-## Integración de Mongoose con Node.js
-
-Mongoose usa el driver de MongoDB para abrir una conexión desde Node.js. Sus esquemas definen los tipos y validaciones que aplica la aplicación, y los modelos exponen operaciones como `find` y `create`. La validación de Mongoose se aplica a través del modelo. Compass accede directamente a MongoDB y puede escribir datos sin pasar por esa validación.
-
-Ejemplo educativo para un proyecto que ya tenga Mongoose instalado y reciba la URI de conexión mediante `MONGODB_URI`. La URI debe seleccionar `devcommunity_practica` e incluir `authSource=admin` con las credenciales locales codificadas para URL.
-
-```javascript
-const mongoose = require("mongoose");
-
-const perfilSchema = new mongoose.Schema({
-  _id: String,
-  nombre: { type: String, required: true },
-  habilidades: [String],
-  activo: Boolean,
-});
-
-const Perfil = mongoose.model("Perfil", perfilSchema, "perfiles");
-
-async function consultarPerfiles() {
-  await mongoose.connect(process.env.MONGODB_URI);
-  try {
-    const perfiles = await Perfil.find({ activo: true }).lean();
-    console.log(perfiles);
-  } finally {
-    await mongoose.disconnect();
-  }
-}
-
-consultarPerfiles().catch((error) => {
-  console.error(error.message);
-  process.exitCode = 1;
-});
-```
-
-En un servidor HTTP, se espera a que la conexión esté lista antes de aceptar peticiones y se reutiliza durante la vida del proceso.
-
-[Pruebas, carga, moderación y colección de Postman](docs/VERIFICACION.md)
+El código se distribuye bajo la [licencia MIT](LICENSE).

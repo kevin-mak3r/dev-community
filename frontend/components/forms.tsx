@@ -40,6 +40,9 @@ const CODE_LANGUAGES = [
 ];
 
 // --- AUTH FORM ---
+// No generar funciones dinámicas bajo la política de scripts de la demo.
+z.config({ jitless: true });
+
 const authSchema = z.object({
   email: z.string().email("Escribe un correo electrónico válido"),
   password: z.string().min(12, "La contraseña debe tener al menos 12 caracteres").max(128),
