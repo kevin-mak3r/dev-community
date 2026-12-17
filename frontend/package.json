@@ -2,25 +2,33 @@
   "name": "@devcommunity/web",
   "private": true,
   "scripts": {
+    "build:demo": "node build-demo.mjs",
+    "test:react": "vitest run --coverage",
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start"
   },
   "dependencies": {
+    "@hookform/resolvers": "^5.2.0",
+    "@tanstack/react-query": "^5.90.0",
+    "lucide-react": "^0.562.0",
     "next": "^16.1.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-hook-form": "^7.70.0",
-    "zod": "^4.1.0",
-    "@hookform/resolvers": "^5.2.0",
-    "@tanstack/react-query": "^5.90.0",
-    "lucide-react": "^0.562.0"
+    "zod": "^4.1.0"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "^5.1.2",
+    "axe-core": "^4.14.1",
+    "jsdom": "^31.3.0",
     "tailwindcss": "^4.1.0",
-    "@tailwindcss/postcss": "^4.1.0"
+    "vitest": "^5.1.2"
   }
 }

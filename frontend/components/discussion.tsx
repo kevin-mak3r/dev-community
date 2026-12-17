@@ -47,8 +47,8 @@ function ReportControl({
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-rose-400 py-1 px-2 rounded-lg hover:bg-slate-800/60 transition-colors"
-        title="Reportar contenido"
+        className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-rose-400 py-1 px-2 rounded-lg hover:bg-slate-800/60 transition-colors"
+        aria-label="Reportar contenido" title="Reportar contenido"
       >
         <Flag className="w-3.5 h-3.5" />
         <span className="hidden sm:inline">Reportar</span>
@@ -207,12 +207,12 @@ function CommentRow({
               {comment.author.displayName}
               <RoleBadge role={comment.author.role} />
             </button>
-            <span className="text-[11px] text-slate-500">@{comment.author.username}</span>
+            <span className="text-[11px] text-slate-400">@{comment.author.username}</span>
           </div>
         </div>
 
         {comment.createdAt && (
-          <span className="text-[11px] text-slate-500 font-mono">
+          <span className="text-[11px] text-slate-400 font-mono">
             {formatDate(comment.createdAt)}
           </span>
         )}
@@ -315,7 +315,7 @@ function CommentList({
     <div className="space-y-3">
       <ErrorMessage error={commentsQuery.error} />
       {items.length === 0 && (
-        <p className="text-xs text-slate-500 py-2 italic">
+        <p className="text-xs text-slate-400 py-2 italic">
           {parent ? "No hay respuestas aún." : "No hay comentarios todavía. ¡Sé el primero en participar!"}
         </p>
       )}
@@ -454,7 +454,7 @@ export function Discussion({
                 </button>
                 <RoleBadge role={post.author.role} />
               </div>
-              <div className="flex items-center gap-2 text-xs text-slate-500 font-mono">
+              <div className="flex items-center gap-2 text-xs text-slate-400 font-mono">
                 <span>@{post.author.username}</span>
                 <span>•</span>
                 <time dateTime={post.createdAt}>{formatDate(post.createdAt)}</time>
@@ -562,7 +562,8 @@ export function Discussion({
               <button
                 type="button"
                 disabled={action.isPending}
-                aria-pressed={post.bookmarked}
+                aria-label={post.bookmarked ? "Quitar de guardados" : "Guardar publicación"}
+                  aria-pressed={!!post.bookmarked}
                 onClick={() =>
                   action.mutate({
                     path: `${path}/bookmark`,

@@ -141,8 +141,8 @@ export function AuthForm({
                 Nombre visible
               </label>
               <div className="relative">
-                <User className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
+                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input aria-label="Nombre visible"
                   type="text"
                   placeholder="Ej. Ana García"
                   autoComplete="name"
@@ -160,8 +160,8 @@ export function AuthForm({
                 Nombre de usuario
               </label>
               <div className="relative">
-                <AtSign className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
+                <AtSign className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input aria-label="Nombre de usuario"
                   type="text"
                   placeholder="ej. anadev"
                   autoComplete="username"
@@ -181,8 +181,8 @@ export function AuthForm({
             Correo electrónico
           </label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
+            <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input aria-label="Correo electrónico"
               type="email"
               placeholder="tu@correo.com"
               autoComplete="email"
@@ -200,8 +200,8 @@ export function AuthForm({
             Contraseña (mínimo 12 caracteres)
           </label>
           <div className="relative">
-            <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
+            <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input aria-label="Contraseña"
               type="password"
               placeholder="••••••••••••"
               autoComplete={isRegister ? "new-password" : "current-password"}
@@ -414,7 +414,7 @@ export function PostEditor({
               <label className="block text-xs font-semibold text-slate-300 mb-2 uppercase tracking-wider">
                 Título de la publicación
               </label>
-              <input
+              <input aria-label="Título"
                 type="text"
                 placeholder="Ej. Cómo optimizar consultas complejas en MongoDB con pipelines de agregación"
                 maxLength={160}
@@ -431,7 +431,7 @@ export function PostEditor({
                 <label className="block text-xs font-semibold text-slate-300 mb-2 uppercase tracking-wider">
                   Comunidad / Tema
                 </label>
-                <select
+                <select aria-label="Tema"
                   {...form.register("topic")}
                   className="w-full px-4 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-slate-200 text-sm focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-colors"
                 >
@@ -450,7 +450,7 @@ export function PostEditor({
                 <label className="block text-xs font-semibold text-slate-300 mb-2 uppercase tracking-wider flex items-center gap-1.5">
                   <Tag className="w-3.5 h-3.5 text-slate-400" /> Etiquetas (separadas por coma)
                 </label>
-                <input
+                <input aria-label="Etiquetas"
                   type="text"
                   placeholder="typescript, mongodb, react"
                   {...form.register("tags")}
@@ -466,7 +466,7 @@ export function PostEditor({
               <label className="block text-xs font-semibold text-slate-300 mb-2 uppercase tracking-wider">
                 Contenido / Descripción técnica
               </label>
-              <textarea
+              <textarea aria-label="Contenido"
                 rows={9}
                 maxLength={12000}
                 placeholder="Explica detalladamente el contexto, el problema o la solución técnica que estás compartiendo..."
@@ -510,7 +510,7 @@ export function PostEditor({
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2 flex-1 max-w-xs">
                     <span className="text-xs font-mono text-slate-400 font-semibold">Lenguaje:</span>
-                    <select
+                    <select aria-label="Lenguaje del código"
                       {...form.register(`snippets.${idx}.language`)}
                       className="px-3 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-cyan-300 text-xs font-mono focus:outline-none focus:border-cyan-500"
                     >
@@ -525,14 +525,14 @@ export function PostEditor({
                   <button
                     type="button"
                     onClick={() => fields.remove(idx)}
-                    className="p-1 rounded-md text-slate-500 hover:text-rose-400 hover:bg-rose-950/30 transition-colors"
+                    className="p-1 rounded-md text-slate-400 hover:text-rose-400 hover:bg-rose-950/30 transition-colors"
                     title="Eliminar fragmento"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
 
-                <textarea
+                <textarea aria-label="Código"
                   rows={6}
                   placeholder="// Escribe o pega tu código aquí..."
                   {...form.register(`snippets.${idx}.code`)}
@@ -609,7 +609,7 @@ export function ProfileEditor({ user }: { user: UserType }) {
         <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">
           Nombre visible
         </label>
-        <input
+        <input aria-label="Nombre del perfil"
           name="displayName"
           defaultValue={user.displayName}
           maxLength={80}
@@ -622,7 +622,7 @@ export function ProfileEditor({ user }: { user: UserType }) {
         <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">
           Biografía / Especialidad
         </label>
-        <textarea
+        <textarea aria-label="Biografía"
           name="bio"
           defaultValue={user.bio}
           rows={3}

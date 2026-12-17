@@ -31,3 +31,5 @@ Las listas paginadas devuelven `items`, `page` y `hasMore`. Los errores devuelve
 Los nombres de usuario admiten letras latinas sin acentos, números, guiones y guiones bajos. Empiezan por una letra o un número y se normalizan a minúsculas. El nombre **me** está reservado para el perfil de la sesión.
 
 GET /api/notifications devuelve hasta 20 elementos por página. **unreadCount** cuenta todas las notificaciones pendientes del usuario autenticado, incluidas las de otras páginas. Solo el destinatario puede marcarlas como leídas.
+
+GET /api/moderation/audit conserva actor como identificador y devuelve actorUsername para enlazar al perfil. Si la cuenta ya no existe, el nombre es null.

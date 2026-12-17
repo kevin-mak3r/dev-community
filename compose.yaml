@@ -1,7 +1,12 @@
 name: devcommunity
 services:
   mongodb:
-    image: mongo:8.0
+    image: devcommunity-mongo:phase6
+    build:
+      context: ./scripts
+      dockerfile: mongo.Dockerfile
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${DEVCOMMUNITY_MONGO_USER:?Define DEVCOMMUNITY_MONGO_USER}
       MONGO_INITDB_ROOT_PASSWORD: ${DEVCOMMUNITY_MONGO_PASSWORD:?Define DEVCOMMUNITY_MONGO_PASSWORD}

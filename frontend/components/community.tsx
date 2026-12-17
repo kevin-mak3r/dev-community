@@ -67,6 +67,7 @@ type Report = {
 };
 
 type AuditEvent = {
+  actorUsername?: string | null;
   _id: string;
   actor: string;
   report: string;
@@ -95,6 +96,8 @@ export function Community() {
   );
 }
 
+const demo = process.env.NEXT_PUBLIC_DEMO === "true";
+
 function Dashboard() {
   const params = useSearchParams();
   const [view, setView] = useState<ViewState>(() => getInitialViewState(params).view);
@@ -102,6 +105,20 @@ function Dashboard() {
   const [searchInput, setSearchInput] = useState(() => getInitialViewState(params).filters.q ?? "");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const trigger = document.querySelector<HTMLButtonElement>('[aria-controls="menu-lateral"]');
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    document.querySelector<HTMLButtonElement>('#menu-lateral button')?.focus();
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("keydown", close);
+      trigger?.focus();
+    };
+  }, [mobileMenuOpen]);
 
   // Sync state to URL without full reload
   const navigate = (nextView: ViewState, nextFilters?: Filters) => {
@@ -127,7 +144,7 @@ function Dashboard() {
 
         const newUrl = `${window.location.pathname}?${params.toString()}`;
         window.history.pushState(null, "", newUrl);
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
       }
     });
   };
@@ -200,16 +217,16 @@ function Dashboard() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#090d16] text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-200">
-      {/* Top Navbar */}
+      {demo && <div className="demo-note">Demo interactiva · Datos ficticios · Los cambios se pierden al recargar <a href="/">Reiniciar</a></div>}
       <header className="sticky top-0 z-40 w-full glass-panel border-b border-slate-800/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 flex flex-wrap items-center justify-between gap-2 py-2">
           {/* Left: Mobile hamburger & Logo */}
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="lg:hidden p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition-colors"
-              aria-label="Menú principal"
+              aria-label="Menú principal" aria-expanded={mobileMenuOpen} aria-controls="menu-lateral"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -217,7 +234,7 @@ function Dashboard() {
             <button
               type="button"
               onClick={() => showFeed({})}
-              className="flex items-center gap-2.5 text-left group focus-visible:outline-none"
+              aria-label="Ir al inicio" className="flex items-center gap-2.5 text-left group"
             >
               <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-slate-950 shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform">
                 <Code2 className="w-5 h-5 stroke-[2.5]" />
@@ -226,7 +243,7 @@ function Dashboard() {
                 <span className="font-extrabold text-base tracking-tight text-white flex items-center gap-1.5">
                   DevCommunity
                   <span className="px-1.5 py-0.2 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                    PRO
+                      {demo ? "DEMO" : "DEV"}
                   </span>
                 </span>
               </div>
@@ -234,7 +251,7 @@ function Dashboard() {
           </div>
 
           {/* Center: Global Search Bar */}
-          <div className="flex-1 max-w-xl mx-2">
+          <div className="min-w-0 flex-1 max-w-xl mx-2 max-sm:order-last max-sm:basis-full max-sm:mx-0">
             <form
               onSubmit={e => {
                 e.preventDefault();
@@ -242,10 +259,10 @@ function Dashboard() {
               }}
               className="relative w-full"
             >
-              <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input aria-label="Buscar publicaciones"
                 type="text"
-                placeholder="Buscar temas, código, autores (#react, mongodb)..."
+                placeholder="Buscar temas o código"
                 maxLength={120}
                 value={searchInput}
                 onChange={e => setSearchInput(e.target.value)}
@@ -261,7 +278,7 @@ function Dashboard() {
                         navigate({ name: "feed" }, { ...filters, q: undefined });
                       }
                     }}
-                    className="p-1 rounded text-slate-500 hover:text-slate-300"
+                    className="p-1 rounded text-slate-400 hover:text-slate-300"
                     title="Limpiar búsqueda"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -297,7 +314,7 @@ function Dashboard() {
                 {/* Create Post Button */}
                 <button
                   type="button"
-                  onClick={() => navigate({ name: "create" })}
+                  aria-label="Publicar" onClick={() => navigate({ name: "create" })}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-semibold text-xs sm:text-sm bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 shadow-md shadow-emerald-500/20 active:scale-95 transition-all"
                 >
                   <Plus className="w-4 h-4 stroke-[2.5]" />
@@ -307,7 +324,7 @@ function Dashboard() {
                 {/* Profile Pill */}
                 <button
                   type="button"
-                  onClick={() => openProfile(user.username)}
+                  aria-label="Mi perfil" onClick={() => openProfile(user.username)}
                   className="flex items-center gap-2 p-1 pl-1 pr-2.5 rounded-xl hover:bg-slate-800/60 transition-colors border border-transparent hover:border-slate-800"
                 >
                   <Avatar
@@ -345,11 +362,11 @@ function Dashboard() {
 
       {/* Main Grid Workspace */}
       <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)_280px] gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[205px_minmax(0,1fr)_240px] gap-6 items-start">
           {/* ==================== LEFT SIDEBAR ==================== */}
-          <aside
-            className={`fixed inset-y-0 left-0 z-50 w-64 bg-slate-950/95 border-r border-slate-800 p-6 flex flex-col justify-between backdrop-blur-xl transform transition-transform duration-200 ease-in-out lg:static lg:translate-x-0 lg:w-auto lg:bg-transparent lg:border-0 lg:p-0 lg:backdrop-blur-none ${
-              mobileMenuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full lg:translate-x-0"
+          <aside id="menu-lateral"
+            className={`overflow-y-auto lg:overflow-visible fixed inset-y-0 left-0 z-50 w-64 bg-slate-950/95 border-r border-slate-800 p-6 flex flex-col justify-between backdrop-blur-xl transform transition-transform duration-200 ease-in-out lg:static lg:translate-x-0 lg:w-auto lg:bg-transparent lg:border-0 lg:p-0 lg:backdrop-blur-none ${
+              mobileMenuOpen ? "translate-x-0 shadow-2xl" : "invisible lg:visible -translate-x-full lg:translate-x-0"
             }`}
           >
             <div className="space-y-6">
@@ -359,7 +376,7 @@ function Dashboard() {
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="p-1 rounded-lg text-slate-400 hover:text-white"
+                  aria-label="Cerrar menú" className="p-1 rounded-lg text-slate-400 hover:text-white"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -488,7 +505,7 @@ function Dashboard() {
               {/* Topics shortcut list */}
               <div className="space-y-2 pt-4 border-t border-slate-800/80">
                 <div className="flex items-center justify-between px-3">
-                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                     Comunidades
                   </span>
                   <button
@@ -512,7 +529,7 @@ function Dashboard() {
                           : "text-slate-400 hover:text-slate-200 hover:bg-slate-900/60"
                       }`}
                     >
-                      <Hash className="w-3.5 h-3.5 text-slate-500" />
+                      <Hash className="w-3.5 h-3.5 text-slate-400" />
                       <span className="truncate">{t.name}</span>
                     </button>
                   ))}
@@ -533,18 +550,18 @@ function Dashboard() {
                     />
                     <div className="truncate flex-1">
                       <p className="text-xs font-bold text-slate-200 truncate">{user.displayName}</p>
-                      <p className="text-[11px] text-slate-500 font-mono truncate">@{user.username}</p>
+                      <p className="text-[11px] text-slate-400 font-mono truncate">@{user.username}</p>
                     </div>
                   </div>
 
                   <button
                     type="button"
                     disabled={logout.isPending}
-                    onClick={() => logout.mutate({ path: "/auth/logout", method: "POST" })}
+                    onClick={() => demo ? window.location.assign("/") : logout.mutate({ path: "/auth/logout", method: "POST" })}
                     className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl text-xs font-semibold text-rose-300 bg-rose-950/30 hover:bg-rose-950/50 border border-rose-900/40 transition-colors"
                   >
                     <LogOut className="w-3.5 h-3.5" />
-                    <span>Cerrar sesión</span>
+                    <span>{demo ? "Reiniciar demo" : "Cerrar sesión"}</span>
                   </button>
                 </div>
               </div>
@@ -552,7 +569,13 @@ function Dashboard() {
           </aside>
 
           {/* ==================== CENTER CONTENT ==================== */}
-          <main className="min-w-0 space-y-6">
+          <main className="min-w-0 space-y-5">
+              <nav className="dc-dock" aria-label="Accesos rápidos">
+                <button aria-current={view.name==="feed"?"page":undefined} onClick={()=>showFeed({})}><Code2 size={19}/>Inicio</button>
+                <button aria-current={view.name==="search"?"page":undefined} onClick={()=>navigate({name:"search"})}><Search size={19}/>Buscar</button>
+                <button aria-current={view.name==="saved"?"page":undefined} onClick={()=>navigate({name:user?"saved":"login"})}><Bookmark size={19}/>Guardados</button>
+                <button aria-current={view.name==="profile"?"page":undefined} onClick={()=>user?openProfile(user.username):navigate({name:"login"})}><span aria-hidden="true">@</span>Perfil</button>
+              </nav>
             <ErrorMessage error={me.error} />
 
             {/* LANDING PAGE */}
@@ -567,34 +590,31 @@ function Dashboard() {
             {/* FEED VIEW */}
             {view.name === "feed" && (
               <div className="space-y-6">
-                {/* Intro / Welcome Hero */}
-                <div className="relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/40 border border-slate-800 shadow-xl">
-                  <div className="relative z-10 space-y-2 max-w-xl">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                      <Zap className="w-3.5 h-3.5" /> Ecosistema DevCommunity
-                    </span>
-                    <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                      Feed de la comunidad
-                    </h1>
-                    <p className="text-sm text-slate-300 leading-relaxed">
-                      Comparte snippets de código, analiza patrones arquitectónicos y debate sobre
-                      tecnologías con desarrolladores en tiempo real.
-                    </p>
-                  </div>
-                  <div className="absolute right-0 top-0 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+                <section className="dc-banner">
+                  <div className="dc-kicker"><Zap size={15}/> {demo ? "Recorrido de producto" : "Comunidad técnica"}</div>
+                  <h1>Feed de la comunidad</h1>
+                  <p>{demo ? "Explora un hilo, guarda una idea o publica como Alex." : "Código, preguntas y soluciones de otros desarrolladores."}</p>
+                  {demo && <div className="dc-actions">
+                    <button onClick={() => openPost("indices")}>Abrir conversación ↗</button>
+                    <button onClick={() => openProfile("alex_dev")}>Ver mi perfil</button>
+                  </div>}
+                  <div className="dc-art" aria-hidden="true"><span>&lt;/&gt;</span></div>
+                </section>
+                <div className="dc-chips" role="group" aria-label="Temas del feed">
+                  <button aria-pressed={!filters.topic} onClick={()=>showFeed({sort:filters.sort})}>Todos</button>
+                  {topics.data?.map(t=><button key={t.slug} aria-pressed={filters.topic===t.slug} onClick={()=>showFeed({topic:t.slug,sort:filters.sort})}>{t.name}</button>)}
                 </div>
-
                 {/* Filter and Sorting Toolbar */}
-                <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-slate-900/80 border border-slate-800">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   {/* Sorting dropdown */}
-                  <div className="flex items-center gap-2">
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <span className="text-xs font-semibold text-slate-400 hidden sm:inline">
                       Ordenar:
                     </span>
-                    <select
+                    <select aria-label="Orden de publicaciones"
                       value={filters.sort ?? "new"}
                       onChange={e => showFeed({ ...filters, sort: e.target.value })}
-                      className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs font-medium focus:outline-none focus:border-cyan-500"
+                      className="max-w-full min-w-0 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs font-medium focus:outline-none focus:border-cyan-500"
                     >
                       <option value="new">Más recientes</option>
                       <option value="old">Más antiguas</option>
@@ -602,20 +622,7 @@ function Dashboard() {
                     </select>
 
                     {/* Topic filter */}
-                    <select
-                      value={filters.topic ?? ""}
-                      onChange={e =>
-                        showFeed({ ...filters, topic: e.target.value || undefined })
-                      }
-                      className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs font-medium focus:outline-none focus:border-cyan-500"
-                    >
-                      <option value="">Todas las comunidades</option>
-                      {topics.data?.map(t => (
-                        <option key={t.slug} value={t.slug}>
-                          {t.name}
-                        </option>
-                      ))}
-                    </select>
+
                   </div>
 
                   {/* Active filter badges */}
@@ -693,10 +700,11 @@ function Dashboard() {
             )}
 
             {/* AUTH VIEWS */}
-            {view.name === "login" && (
+            {demo && ["login","register"].includes(view.name) && <button onClick={() => showFeed({})}>Explorar sin credenciales</button>}
+            {!demo && view.name === "login" && (
               <AuthForm close={() => showFeed({})} initialRegister={false} />
             )}
-            {view.name === "register" && (
+            {!demo && view.name === "register" && (
               <AuthForm close={() => showFeed({})} initialRegister={true} />
             )}
 
@@ -712,6 +720,7 @@ function Dashboard() {
             {/* EDIT POST VIEW */}
             {view.name === "edit" && user && (
               <EditPostWrapper
+                  viewer={user}
                 id={view.id}
                 topics={topics.data ?? []}
                 open={openPost}
@@ -827,15 +836,15 @@ function Dashboard() {
               <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/80">
                 <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800 text-center">
                   <span className="block text-base font-extrabold text-white font-mono">
-                    {topics.data?.length ?? 4}
+                    {topics.data?.length ?? "—"}
                   </span>
-                  <span className="text-[10px] text-slate-500 uppercase">Temas</span>
+                  <span className="text-[10px] text-slate-400 uppercase">Temas</span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800 text-center">
                   <span className="block text-base font-extrabold text-white font-mono">
-                    {tags.data?.length ?? 10}+
+                    {tags.data?.length ?? "—"}
                   </span>
-                  <span className="text-[10px] text-slate-500 uppercase">Etiquetas</span>
+                  <span className="text-[10px] text-slate-400 uppercase">Etiquetas</span>
                 </div>
               </div>
             </div>
@@ -846,7 +855,7 @@ function Dashboard() {
                 <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
                   <Flame className="w-4 h-4 text-amber-400" /> Etiquetas activas
                 </h3>
-                <span className="text-[10px] font-mono text-slate-500">#{tags.data?.length ?? 0}</span>
+                <span className="text-[10px] font-mono text-slate-400">#{tags.data?.length ?? 0}</span>
               </div>
 
               <ErrorMessage error={tags.error} />
@@ -1002,7 +1011,7 @@ function PostCard({
   return (
     <article
       onClick={() => open(post._id)}
-      className="group p-6 rounded-2xl bg-slate-900/70 hover:bg-slate-900 border border-slate-800 hover:border-slate-700/80 transition-all glow-card cursor-pointer space-y-4"
+      className="dc-post group p-4 sm:p-6 rounded-2xl bg-slate-900/70 hover:bg-slate-900 border border-slate-800 hover:border-slate-700/80 transition-all glow-card cursor-pointer space-y-4"
     >
       {/* Author and Metadata Row */}
       <div className="flex items-center justify-between gap-3">
@@ -1021,12 +1030,10 @@ function PostCard({
           />
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-bold text-slate-200 group-hover/author:text-cyan-400 text-sm transition-colors">
-                {post.author.displayName}
-              </span>
+              <button type="button" className="font-bold text-slate-200 group-hover/author:text-cyan-400 text-sm transition-colors" onClick={e=>{e.stopPropagation();openProfile(post.author.username)}}>{post.author.displayName}</button>
               <RoleBadge role={post.author.role} />
             </div>
-            <div className="flex items-center gap-2 text-xs text-slate-500 font-mono">
+            <div className="flex items-center gap-2 text-xs text-slate-400 font-mono">
               <span>@{post.author.username}</span>
               <span>•</span>
               <time dateTime={post.createdAt}>{formatDate(post.createdAt)}</time>
@@ -1044,8 +1051,8 @@ function PostCard({
 
       {/* Post Title */}
       <h2 className="text-lg sm:text-xl font-bold text-white group-hover:text-cyan-300 transition-colors flex items-start justify-between gap-2">
-        <span>{post.title}</span>
-        <ArrowUpRight className="w-5 h-5 text-slate-500 group-hover:text-cyan-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 shrink-0" />
+        <button type="button" className="text-left" onClick={e=>{e.stopPropagation();open(post._id)}}>{post.title}</button>
+        <ArrowUpRight className="w-5 h-5 text-slate-400 group-hover:text-cyan-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 shrink-0" />
       </h2>
 
       {/* Excerpt */}
@@ -1207,11 +1214,13 @@ function PostCard({
 
 // ==================== EDIT POST WRAPPER ====================
 function EditPostWrapper({
+  viewer,
   id,
   topics,
   open,
   onCancel,
 }: {
+  viewer: User;
   id: string;
   topics: Topic[];
   open: (id: string) => void;
@@ -1227,6 +1236,9 @@ function EditPostWrapper({
     return <ErrorMessage error={query.error ?? new Error("No se pudo cargar la publicación")} />;
   }
 
+  if (viewer.role !== "admin" && viewer.username !== query.data.author.username) {
+    return <p role="alert">No tienes permiso para editar esta publicación.</p>;
+  }
   return (
     <PostEditor
       topics={topics}
@@ -1286,8 +1298,8 @@ function AdvancedSearchView({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="relative">
-            <Search className="w-5 h-5 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
+            <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input aria-label="Consulta de búsqueda"
               type="text"
               placeholder="Buscar por título, contenido o código..."
               value={queryTerm}
@@ -1301,7 +1313,7 @@ function AdvancedSearchView({
               <label className="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">
                 Comunidad
               </label>
-              <select
+              <select aria-label="Filtrar por tema"
                 value={selectedTopic}
                 onChange={e => setSelectedTopic(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:outline-none focus:border-cyan-500"
@@ -1319,7 +1331,7 @@ function AdvancedSearchView({
               <label className="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">
                 Etiqueta
               </label>
-              <select
+              <select aria-label="Filtrar por etiqueta"
                 value={selectedTag}
                 onChange={e => setSelectedTag(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:outline-none focus:border-cyan-500 font-mono"
@@ -1337,7 +1349,7 @@ function AdvancedSearchView({
               <label className="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">
                 Criterio de orden
               </label>
-              <select
+              <select aria-label="Orden de búsqueda"
                 value={selectedSort}
                 onChange={e => setSelectedSort(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:outline-none focus:border-cyan-500"
@@ -1422,7 +1434,7 @@ function ProfileView({
   return (
     <div className="space-y-6">
       {/* Profile Header Banner */}
-      <section className="relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+      <section className="dc-profile relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Avatar username={username} name={user.displayName} size="xl" role={user.role} />
@@ -1446,13 +1458,14 @@ function ProfileView({
           )}
         </div>
 
+        {user.createdAt && <p className="text-xs text-slate-300">En la comunidad desde {new Date(user.createdAt).toLocaleDateString("es-PE",{month:"long",year:"numeric"})}</p>}
         {/* Bio */}
         {user.bio ? (
           <p className="text-slate-300 text-sm leading-relaxed max-w-2xl whitespace-pre-wrap">
             {user.bio}
           </p>
         ) : (
-          <p className="text-slate-500 text-xs italic">
+          <p className="text-slate-400 text-xs italic">
             {isSelf
               ? "Aún no has agregado una biografía. Haz clic en 'Editar perfil' para describirte."
               : "Este usuario no ha agregado una biografía aún."}
@@ -1527,7 +1540,7 @@ function TopicsDirectoryView({
               <div className="w-10 h-10 rounded-xl bg-slate-800/80 border border-slate-700/60 flex items-center justify-center text-cyan-400">
                 <Hash className="w-5 h-5" />
               </div>
-              <span className="text-xs text-slate-500 font-mono">#{t.slug}</span>
+              <span className="text-xs text-slate-400 font-mono">#{t.slug}</span>
             </div>
             <div>
               <h3 className="text-base font-bold text-white">{t.name}</h3>
@@ -1554,7 +1567,7 @@ function TopicsDirectoryView({
               <label className="block text-xs font-semibold text-slate-400 mb-1 uppercase tracking-wider">
                 Slug (identificador URL)
               </label>
-              <input
+              <input aria-label="Slug del tema"
                 type="text"
                 required
                 maxLength={40}
@@ -1569,7 +1582,7 @@ function TopicsDirectoryView({
               <label className="block text-xs font-semibold text-slate-400 mb-1 uppercase tracking-wider">
                 Nombre público
               </label>
-              <input
+              <input aria-label="Nombre público del tema"
                 type="text"
                 required
                 maxLength={80}
@@ -1677,7 +1690,7 @@ function NotificationsView({
                   >
                     Ver discusión →
                   </button>
-                  <span className="text-[11px] text-slate-500 font-mono">
+                  <span className="text-[11px] text-slate-400 font-mono">
                     {formatDate(notice.createdAt)}
                   </span>
                 </div>
@@ -1816,7 +1829,7 @@ function ModerationDashboard({
                 <span className="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-rose-950/60 text-rose-300 border border-rose-800/60 uppercase">
                   {rep.type}
                 </span>
-                <span className="text-xs text-slate-500 font-mono">
+                <span className="text-xs text-slate-400 font-mono">
                   {formatDate(rep.createdAt)}
                 </span>
               </div>
@@ -1901,19 +1914,18 @@ function ModerationDashboard({
                   </span>
                   <span className="text-xs text-slate-400">
                     por usuario{" "}
-                    <button
-                      type="button"
-                      onClick={() => openProfile(ev.actor)}
-                      className="text-cyan-300 hover:underline font-mono"
-                    >
-                      {ev.actor}
-                    </button>
+                    {ev.actorUsername ? (
+                        <button type="button" onClick={() => openProfile(ev.actorUsername!)}
+                          className="text-cyan-300 hover:underline font-mono">
+                          @{ev.actorUsername}
+                        </button>
+                      ) : <span className="break-all">{ev.actor}</span>}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 font-mono">Reporte Ref: {ev.report}</p>
+                <p className="text-xs text-slate-400 font-mono">Reporte Ref: {ev.report}</p>
               </div>
 
-              <span className="text-xs text-slate-500 font-mono">
+              <span className="text-xs text-slate-400 font-mono">
                 {formatDate(ev.createdAt)}
               </span>
             </div>

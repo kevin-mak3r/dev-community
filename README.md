@@ -1,6 +1,14 @@
 # DevCommunity
 
-DevCommunity es una comunidad de desarrollo con un frontend Next.js, una API Express y MongoDB. Consulta [Preparación local](docs/SETUP.md) para configurar las credenciales de aplicación, arrancar los servicios y ejecutar las pruebas. El [estado del proyecto](PROJECT_STATUS.md) indica las verificaciones realizadas.
+DevCommunity es una comunidad de desarrollo con un frontend Next.js, una API Express y MongoDB. Consulta [Preparación local](docs/SETUP.md) para configurar las credenciales de aplicación, arrancar los servicios y ejecutar las pruebas. Consulta las [pruebas y verificaciones](docs/VERIFICACION.md).
+
+## Demo para reclutadores
+
+[Explora el recorrido de dos minutos y las instrucciones de ejecución](docs/DEMO.md). Prueba el feed, los hilos y los perfiles con una cuenta ficticia, sin registro ni conexión a MongoDB.
+
+![Feed de la demo de DevCommunity](docs/feed-demo.png)
+
+[Vista móvil del perfil](docs/perfil-movil.png)
 
 Los ejemplos de esta guía usan una colección de práctica independiente del modelo de la aplicación.
 

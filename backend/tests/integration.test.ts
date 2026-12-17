@@ -187,6 +187,7 @@ test("flujo completo con MongoDB y autorización", { skip: !process.env.TEST_MON
   await call(path, 404);
   const audit = await (await call("/moderation/audit", 200, "GET", undefined, ana)).json();
   assert.equal(audit.items[0].action, "hidden");
+  assert.equal(audit.items[0].actorUsername, "moderadora");
   await call("/topics", 403, "POST", { slug: "devops", name: "DevOps" }, ana);
   await User.updateOne({ username: "ana" }, { $set: { role: "admin" } });
   await call("/topics", 201, "POST", { slug: "devops", name: "DevOps" }, ana);

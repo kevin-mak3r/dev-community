@@ -1,6 +1,6 @@
 # Verificación local
 
-Con Node 24, ejecuta `npm ci`, `npm run lint`, `npm run build` y `npm run test:web`. La prueba web instrumenta el módulo de navegación. La cobertura de componentes visuales queda fuera de esta métrica.
+Con Node 24, ejecuta `npm ci`, `npm run lint`, `npm run build` y `npm run test:web`. La prueba web independiente instrumenta la navegación. La suite React se ejecuta por separado.
 
 Para la API usa un MongoDB temporal, sin montar el volumen de desarrollo. En PowerShell ejecuta desde la raíz
 
@@ -32,3 +32,15 @@ Importa [la colección](../postman/DevCommunity.postman_collection.json) y crea 
 ## Docker
 
 La API y la web se ejecutan como usuario node con capacidades retiradas y sin elevación de privilegios. Para repetir el análisis de imágenes locales usa `trivy image --image-src docker --scanners vuln --severity HIGH,CRITICAL devcommunity-api` y repite con devcommunity-web y mongo:8.0. Los resultados dependen del digest y de la fecha de la base de vulnerabilidades.
+
+## React, accesibilidad y carga sostenida
+
+Ejecuta `npm run test:react -w frontend` desde la raíz. Vitest instrumenta app y components e impone 70 % en líneas, sentencias, ramas y funciones. Las pruebas usan respuestas simuladas. Para validar el comportamiento real repite en navegador a 360, 768 y 1440 px. Incluye inicio, presentación, búsquedas, temas, perfiles, publicación, acceso, registro, guardados, notificaciones, moderación y edición de perfil y publicaciones. Revisa los controles de teclado y el contraste. Las verificaciones automáticas no certifican conformidad WCAG.
+
+Con una API de prueba local que contenga publicaciones, ejecuta `node scripts/sustained.mjs http://127.0.0.1:4000` ajustando el puerto de la instancia aislada. Envía 90 lotes de seis lecturas cada dos segundos. Evita compartir esa instancia con otras pruebas durante la medición.
+
+## MongoDB local
+
+La imagen devcommunity-mongo:phase6 conserva mongod 8.0.38 y mongosh. Se ejecuta con UID 999 y requiere un volumen escribible por ese usuario. Reconstruye con `docker compose build --pull --no-cache mongodb` para renovar los parches de Ubuntu. Revisa la imagen con `trivy image --image-src docker --scanners vuln --severity HIGH,CRITICAL devcommunity-mongo:phase6`. Los resultados del servidor no se aplican a las utilidades externas ni al servicio efímero de CI.
+
+Para respaldos posteriores usa las herramientas de MongoDB por separado. Desde una terminal con mongodump instalado, usa `mongodump --host 127.0.0.1 --port 27018 --username USUARIO_ADMIN --authenticationDatabase admin --gzip --archive=RUTA_PRIVADA`. Sustituye los marcadores por el nombre de administrador y una ruta nueva fuera de Git. Introduce la contraseña cuando la herramienta la pida. El archivo comprimido contiene datos privados y no está cifrado. Restaura primero en una instancia temporal vacía con mongorestore, verifica el recuento y compara dbHash de devcommunity_db sin escrituras simultáneas.

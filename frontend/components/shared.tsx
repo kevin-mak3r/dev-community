@@ -173,7 +173,7 @@ export function CodeSnippet({ language, code }: { language: string; code: string
           )}
         </button>
       </figcaption>
-      <pre>
+      <pre tabIndex={0} aria-label="Fragmento de código">
         <code>{code}</code>
       </pre>
     </figure>

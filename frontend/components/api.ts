@@ -5,6 +5,10 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(path: string, method = "GET", data?: unknown): Promise<T> {
+  if (process.env.NEXT_PUBLIC_DEMO === "true") {
+    const { simulate } = await import("./demo");
+    return structuredClone(simulate(path, method, data)) as T;
+  }
   const base = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
   const response = await fetch(base + "/api" + path, {
     method,

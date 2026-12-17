@@ -109,3 +109,58 @@
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
+
+/* Lectura y navegación */
+.dc-banner,.dc-profile {
+  position:relative; isolation:isolate; overflow:hidden; border-radius:22px;
+  border:1px solid #25505a; background:linear-gradient(115deg,#102e36,#101d32 74%);
+}
+.dc-banner {padding:26px 28% 26px 26px}
+.dc-kicker {display:flex;align-items:center;gap:6px;font:600 11px monospace;letter-spacing:.1em;color:#65efcf;text-transform:uppercase}
+.dc-banner h1 {font-size:clamp(1.45rem,3vw,2rem);letter-spacing:-.045em;font-weight:800;line-height:1.14;margin:.45em 0 .32em}
+.dc-banner p {color:#c1d3df;font-size:.92rem;line-height:1.5}
+.dc-art,.dc-profile::before {position:absolute;z-index:-1;inset:0;background:radial-gradient(#50dfcb44 1px,transparent 1.2px) 0 0/15px 15px;mask-image:linear-gradient(90deg,transparent 38%,black)}
+.dc-art span {position:absolute;right:7%;top:50%;transform:translateY(-55%) rotate(-12deg);display:grid;place-items:center;width:17%;aspect-ratio:1;border:1px solid #72ffe0;border-radius:24%;color:#abffec;background:linear-gradient(140deg,#19716d,#152638);font:700 clamp(18px,2.3vw,32px) monospace;box-shadow:6px 7px #134f56,7px 8px #50b6a5,12px 15px #0e3644,13px 16px #297685,0 0 60px #36e5c740}
+.dc-actions,.dc-chips {display:flex;align-items:center;gap:8px}
+.dc-actions{margin-top:17px;flex-wrap:wrap}
+.dc-chips {overflow:auto;padding:4px 2px;scrollbar-width:thin}
+.dc-actions button,.dc-chips button {white-space:nowrap;padding:9px 13px;font-size:13px;font-weight:650;border:1px solid #385161;border-radius:10px;background:#142336;color:#dce9ef}
+.dc-chips button {border-radius:24px}
+.dc-actions button:first-child,.dc-chips button[aria-pressed=true] {background:#66ebc2;color:#062522;border-color:transparent}
+.dc-chips button:hover,.dc-actions button:hover {border-color:#90ffe3}
+.dc-profile::before {content:"";mask-image:none;background:repeating-linear-gradient(120deg,#26cfb92e 0 1px,transparent 1px 16px),linear-gradient(120deg,#0d725e,#184277);height:72px}
+.dc-profile {padding-top:52px;background:#111c30}
+.dc-profile>div:first-child{flex-wrap:wrap}
+.dc-profile h1 {margin-top:20px;letter-spacing:-.03em;line-height:1.22}
+.dc-profile>div:first-child>div,.dc-profile>div:first-child>div>div>div,.dc-post>div {flex-wrap:wrap}
+.dc-profile,.dc-post,main {overflow-wrap:anywhere}
+.dc-post {border-color:#27364d;box-shadow:0 8px 26px #0002}
+.dc-post:hover {border-color:#397977}
+.dc-post h2 {line-height:1.35;letter-spacing:-.025em}
+.dc-post pre {max-height:160px}
+.dc-post :is(pre,code) {overflow-wrap:normal}
+.demo-note {background:#09352f;color:#bdfff0;padding:9px;text-align:center;font-size:13px}
+.demo-note a {margin-left:.6em;text-decoration:underline;font-weight:bold}
+.dc-dock {display:none}
+:focus-visible {outline:2px solid #65efcf!important;outline-offset:2px}
+@media(max-width: 767px) {
+  .dc-banner {padding:20px}
+  .dc-banner h1,.dc-banner p {max-width:78%}
+  .dc-art span {top:35%;width:14%;right:7%}
+  .dc-actions button {padding:9px;font-size:12px}
+  .dc-dock {display:flex;position:fixed;inset:auto 0 0;z-index:35;background:#0c1526fa;box-shadow:0 -8px 30px #0003;border-top:1px solid #334155;padding:5px 5px calc(5px + env(safe-area-inset-bottom))}
+  .dc-dock button {display:grid;flex:1;justify-items:center;align-content:center;gap:3px;font-weight:600;font-size:11px;min-height:49px;border-radius:12px;color:#cbd5e1}
+  .dc-dock span {font:700 19px/19px monospace}
+  .dc-dock [aria-current] {background:#16333c;color:#79f3d1}
+  body {padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  html {scroll-padding-block:130px 80px}
+  .dc-profile>div:first-child>div {gap:10px}
+  .dc-post>div:first-child>div {min-width:0}
+  .dc-post>div:first-child>div>div>div {flex-wrap:wrap}
+  input,textarea,select {font-size:16px!important}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {transition-duration:0s!important;animation:none!important;scroll-behavior:auto!important}
+}
+.dc-chips+div {margin-top:10px}
+@media(max-width:767px){.dc-banner h1{font-size:1.3rem}.dc-banner p{font-size:.85rem}.dc-banner{padding:16px}.dc-actions button{padding:9px}.dc-chips button{padding:8px 12px}.dc-dock{background:#0c1526}}

@@ -1,3 +1,4 @@
+import { User } from "../users/model.js";
 import { resolve } from "./service.js";
 import type { RequestHandler } from "express";
 import { reportInput, resolutionInput } from "./validators.js";
@@ -31,7 +32,13 @@ export const getAudit: RequestHandler = async (req, res) => {
   moderator(req);
   const { page = 1 } = pagination.parse(req.query);
   const items = await AuditEvent.find().sort({ createdAt: -1, _id: -1 }).skip((page - 1) * 20).limit(21).lean();
-  res.json({ items: items.slice(0, 20), page, hasMore: items.length > 20 });
+  const rows = items.slice(0, 20);
+  const actors = await User.find({ _id: { $in: rows.map(row => row.actor) } }).select("username").lean();
+  const names = new Map(actors.map(user => [String(user._id), user.username]));
+  res.json({
+    items: rows.map(row => ({ ...row, actorUsername: names.get(String(row.actor)) ?? null })),
+    page, hasMore: items.length > 20
+  });
 };
 
 export const resolveReport: RequestHandler = async (req, res) => {

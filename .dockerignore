@@ -14,3 +14,4 @@
 **/*.bson
 **/*.archive
 PROJECT_STATUS.md
+frontend/demo-out/
